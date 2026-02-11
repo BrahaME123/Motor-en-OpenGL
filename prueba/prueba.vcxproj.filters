@@ -48,6 +48,8 @@
   <ItemGroup>
     <None Include="shader.vs" />
     <None Include="fragment.fs" />
+    <None Include="lightShader.vs" />
+    <None Include="lightShader.fs" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="..\planks.png">

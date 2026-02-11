@@ -3,6 +3,14 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+
+enum Camera_Movement {
+	FORWARD,
+	BACKWARD,
+	LEFT,
+	RIGHT
+};
+
 class Camera
 {
 	public:
@@ -30,7 +38,7 @@ class Camera
 		);
 
 		glm::mat4 GetViewMatrix();
-		void ProcessKeyboard(int direction, float detaTime);
+		void ProcessKeyboard(Camera_Movement direction, float detaTime);
 		void ProcessMouseMovement(float xoffset, float yoffset);
 		void ProcessMouseScroll(float yoffset);
 

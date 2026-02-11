@@ -11,58 +11,24 @@
 #include "stb_image.h"
 #include "Camera.h"
 
-
-int window_Width = 1320;
-int window_Height = 800;
-bool isRunning = true;
 using namespace std;
-float deltaTime;
+bool firstMouse = true;
+int window_Width = 1320.0f;
+int window_Height = 800.0f;
+float lastX = 400;
+float lastY = 300;
+float deltaTime = 0.0f;
 float lastFrame = 0.0f;
-float rotX = 0.0f;
-float rotY = 0.0f;
-float rotZ = 0.0f;
-
-
-float rotationSpeed = 60.0f;
 Camera camera;
 
-void framebuffer_size_callback(GLFWwindow* window,int window_Width,int window_Height ) {
-	glViewport(0,0,window_Width,window_Height);
-}
-void processInput(GLFWwindow* window, float deltaTime) {
-	if (glfwGetKey(window, GLFW_KEY_ESCAPE)) { glfwSetWindowShouldClose(window, true); }
-	{
 
-	}
-
-	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-	{
-		camera.ProcessKeyboard(0, deltaTime);
-		
-	}
-	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-	{
-		camera.ProcessKeyboard(1, deltaTime);
-
-	}
-	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-	{
-		camera.ProcessKeyboard(2, deltaTime);
-
-	}
-	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-	{
-		camera.ProcessKeyboard(3, deltaTime);
-
-	}
-	
-
+void framebuffer_size_callback(GLFWwindow* window, int Width, int Height) {
+	window_Height = Height;
+	window_Width = Width;
+	glViewport(0,0,Width,Height);
 }
 
 void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
-	static bool firstMouse = true;
-	static float lastX = 600, lastY = 400;
-	
 	if (firstMouse)
 	{
 		lastX = xpos;
@@ -71,150 +37,253 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 	}
 	float xoffset = xpos - lastX;
 	float yoffset = lastY - ypos;
-
 	lastX = xpos;
 	lastY = ypos;
 	camera.ProcessMouseMovement(xoffset,yoffset);
-}
-
-int main() {
-
-	if (!glfwInit())
+}	
+void processInput(GLFWwindow* window) {
+	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 	{
-		cout << "ERROR::STARTING::GLFWINIT\n" << endl;
-		return -1;
+		glfwSetWindowShouldClose(window, true);
+	}
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+		camera.ProcessKeyboard(FORWARD, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+		camera.ProcessKeyboard(LEFT, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+		camera.ProcessKeyboard(BACKWARD, deltaTime);
+	}
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+		camera.ProcessKeyboard(RIGHT, deltaTime);
 	}
 
+}
+
+
+
+
+int main() {
+	if (!glfwInit())
+	{
+		cout << "ERROR::LOADING_GLFW" << endl;
+		return -1;
+	}
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-	GLFWwindow* window = glfwCreateWindow(window_Width, window_Height, "Titulo", NULL, NULL);
+	GLFWwindow* window = glfwCreateWindow(window_Width, window_Height, "TITULO", nullptr, nullptr);
 	if (!window)
 	{
-		cout << "ERROR::CREATING WINDOW::ERR\n" << endl;
+		cout << "ERROR::FAILED_TO_CREATE_WINDOW\n" << endl;
 		glfwTerminate();
 		return -1;
 	}
-
 	glfwMakeContextCurrent(window);
-
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
-		cout << "ERROR::FAILED TO INITIALIZE GLAD::ERR\n" << endl;
+		cout << "ERROR:LOADING_GLAD\n" << endl;
+		return -1;	
 	}
 
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+	glfwSetCursorPosCallback(window,mouse_callback);
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	
+	float vertices[] = {
+				  -0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
 
+	-0.5f, -0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f,  0.0f, 1.0f,
 
+	-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f,  0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f, -0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+	-0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
 
+	 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
 
-	float vertices[] =
-	{
-		// === CARA 1 (frente) ===
-		-0.5f, 0.0f, -0.5f,   0.0f, 0.0f,   0.0f, 0.447f, -0.894f,
-		 0.5f, 0.0f, -0.5f,   1.0f, 0.0f,   0.0f, 0.447f, -0.894f,
-		 0.0f, 0.8f,  0.0f,   0.5f, 1.0f,   0.0f, 0.447f, -0.894f,
+	-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
 
-		// === CARA 2 (derecha) ===
-		  0.5f, 0.0f, -0.5f,   0.0f, 0.0f,   0.894f, 0.447f, 0.0f,
-		  0.0f, 0.0f,  0.5f,   1.0f, 0.0f,   0.894f, 0.447f, 0.0f,
-		  0.0f, 0.8f,  0.0f,   0.5f, 1.0f,   0.894f, 0.447f, 0.0f,
-
-		  // === CARA 3 (izquierda) ===
-		   0.0f, 0.0f,  0.5f,   0.0f, 0.0f,  -0.894f, 0.447f, 0.0f,
-		  -0.5f, 0.0f, -0.5f,   1.0f, 0.0f,  -0.894f, 0.447f, 0.0f,
-		   0.0f, 0.8f,  0.0f,   0.5f, 1.0f,  -0.894f, 0.447f, 0.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	 0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f
 	};
-
 
 	unsigned int VBO, VAO;
 	glGenVertexArrays(1, &VAO);
 	glGenBuffers(1, &VBO);
 
-
 	glBindVertexArray(VAO);
-
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-	//pos
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
 	
-	//TexCoord
-	glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,8 * sizeof(float),(void*)(3 * sizeof(float)));
+	glBindBuffer(GL_ARRAY_BUFFER,VBO);
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		sizeof(vertices),
+		vertices,
+		GL_STATIC_DRAW
+	);
+	
+	glVertexAttribPointer(
+		0,
+		3,
+		GL_FLOAT,
+		GL_FALSE,
+		6 * sizeof(float),
+		(void*)0
+	);
+	glEnableVertexAttribArray(0);
+
+	glVertexAttribPointer(
+		1,
+		3,
+		GL_FLOAT,
+		GL_FALSE,
+		6 * sizeof(float),
+		(void*)(3 * sizeof(float))
+	);
+
 	glEnableVertexAttribArray(1);
+	glBindVertexArray(0);
 
-	//Normal
-	glVertexAttribPointer(2,3,GL_FLOAT,GL_FALSE, 8 * sizeof(float),(void*)(5 * sizeof(float)));
-	glEnableVertexAttribArray(2);
+	shader ourshader("shader.vs","fragment.fs");
+	shader lightShader("lightShader.vs", "lightShader.fs");
 
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	unsigned int lightVBO, lightVAO;
+	glGenVertexArrays(1, &lightVAO);
+	glGenBuffers(1, &lightVBO);
+
+	glBindVertexArray(lightVAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, lightVBO);
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		sizeof(vertices),
+		vertices,
+		GL_STATIC_DRAW
+	);
+
+	glVertexAttribPointer(
+		0,
+		3,
+		GL_FLOAT,
+		GL_FALSE,
+		6 * sizeof(float),
+		(void*)0
+	);
+	glEnableVertexAttribArray(0);
+
 	glBindVertexArray(0);
 
 
-	//LightingCube
-
-
-
-
-
-
-
-
-
-
-
-
-	shader ourShader("shader.vs", "fragment.fs");
-
-	glEnable(GL_DEPTH_TEST);
-
-
-	//TEXTURA
-	Texture tex("C:/Users/gamer/source/repos/prueba/planks.png");
 	
-	glfwSetCursorPosCallback(window, mouse_callback);
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glEnable(GL_DEPTH_TEST );
 
 
 	while (!glfwWindowShouldClose(window))
 	{
+		glm::vec3 lightPos = glm::vec3(1.0f, 0.0f, -(float)glfwGetTime() + sin(5.0f));
+
 		float currentFrame = glfwGetTime();
 		deltaTime = currentFrame - lastFrame;
 		lastFrame = currentFrame;
 
-		glClearColor(0.0f,0.0f,0.0f,0.0f);
+		glClearColor(0.0f,0.0f,0.0f,1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		processInput(window, deltaTime);
-			
+		processInput(window);
+		
 		glm::mat4 model = glm::mat4(1.0f);
-		
-		glm::mat4 view = camera.GetViewMatrix();
-
+		glm::mat4 view = glm::mat4(1.0f);
 		glm::mat4 projection = glm::mat4(1.0f);
-		projection = glm::perspective(glm::radians(45.0f), 1320.0f / 800.0f, 0.1f,100.0f);
 
-
-		ourShader.use();
-		ourShader.setMat4("model", model);
-		ourShader.setMat4("view", view);
-		ourShader.setMat4("projection", projection);
-
-		//Tex
-		ourShader.setInt("diffuseMap",0);
-		ourShader.setVec3("lightDir", glm::normalize(glm::vec3(1.0f, 1.0f, 1.0f)));
-		ourShader.setVec3("lightColor", glm::vec3(1.0f,1.0f,1.0f));
 		
-		tex.bind(0);
+		ourshader.use();
+		ourshader.setVec3("objectColor", 1.0f, 0.5f, 0.31f);
+		ourshader.setVec3("lightColor", 1.0f, 1.0f, 1.0f);
+		ourshader.setVec3("lightPos", lightPos);
+		ourshader.setVec3("viewPos", camera.Position);
+		
+		ourshader.setVec3("material.ambient", 1.0f, 0.5f, 0.31f);
+		ourshader.setVec3("material.diffuse", 1.0f, 0.5f, 0.31f);
+		ourshader.setVec3("material.specular", 0.5f,0.5f,0.5f);
+		ourshader.setFloat("material.shininess", 32.0f);
+		glm::vec3 lightColor;
+		lightColor.x = sin(glfwGetTime() + 3.5f);
+		lightColor.y = sin(glfwGetTime() + 2.0f);
+		lightColor.z = sin(glfwGetTime() + 1.5f);
+		glm::vec3 diffuseCol = lightColor * glm::vec3(0.5f);
+		glm::vec3 ambientCol = diffuseCol * glm::vec3(0.2f);
+
+		ourshader.setVec3("light.ambient",0.35f,0.5f,0.35f);
+		ourshader.setVec3("light.diffuse", 0.5f,0.5f,0.5f);
+		ourshader.setVec3("light.specular", 1.0f, 1.0f, 1.0f);
+
+
+
+
+		model = glm::translate(model, glm::vec3(0.0f,0.0f,-3.0f));
+		view = camera.GetViewMatrix();
+		projection = glm::perspective(glm::radians(45.0f), (float)window_Width / (float)window_Height, 0.1f, 100.0f);
+
+		ourshader.setMat4("model",model);
+		ourshader.setMat4("view",view);
+		ourshader.setMat4("projection",projection);
 
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES,0,9);
+		glDrawArrays(GL_TRIANGLES,0,36);
+
+
+		glBindVertexArray(0);
+
+		lightShader.use();
+	
+
+		view = camera.GetViewMatrix();
+		projection = glm::perspective(glm::radians(45.0f), (float)window_Width / (float)window_Height, 0.1f, 100.0f);
+
+		
+		lightShader.setMat4("projection",projection);
+		lightShader.setMat4("view",view);
+
+		model = glm::scale(model, glm::vec3(0.5f));
+		model = glm::translate(model,lightPos);
+		lightShader.setMat4("model",model);
+
+
+		glBindVertexArray(lightVAO);
+		glDrawArrays(GL_TRIANGLES,0,36);
+
 		glfwSwapBuffers(window);
 		glfwPollEvents();
-
 	}
-	glfwTerminate();
+	
+
+
 	return 0;
 }

@@ -1,11 +1,5 @@
 #include "Camera.h"
 
-enum Camera_Movement {
-	FORWARD,
-	BACKWARD,
-	LEFT,
-	RIGHT
-};
 
 Camera::Camera(glm::vec3 position,glm::vec3 up, float yaw , float pitch):
 	Front(glm::vec3(0.0f, 0.0f, -1.0f)),
@@ -23,7 +17,7 @@ glm::mat4 Camera::GetViewMatrix() {
 	return glm::lookAt(Position,Position + Front, Up);
 }
 
-void Camera::ProcessKeyboard(int direction, float deltaTime) {
+void Camera::ProcessKeyboard(Camera_Movement direction, float deltaTime) {
 	float velocity = MovementSpeed * deltaTime;
 	if (direction == FORWARD)
 	{
